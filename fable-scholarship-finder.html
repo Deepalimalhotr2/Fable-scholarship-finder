@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The FABLE Scholarship Finder — by Deepali</title>
+<style>
+  :root{
+    --bg:#0e0d12; --card:#17161d; --card2:#1e1c26; --ink:#f4f2ef;
+    --muted:#9b97a8; --accent:#e8ff5c; --accent2:#b79cff; --line:#2a2833;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; padding:24px 16px 80px;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+  .badge{
+    display:inline-block; font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent); border:1px solid var(--accent); border-radius:999px;
+    padding:5px 14px; margin-bottom:16px; font-weight:600;
+  }
+  h1{font-size:clamp(28px,6vw,40px); line-height:1.1; font-weight:800; letter-spacing:-.02em;}
+  h1 span{color:var(--accent2);}
+  .sub{color:var(--muted); margin:14px 0 6px; font-size:15.5px; line-height:1.55;}
+  .by{color:var(--muted); font-size:13px; margin-bottom:28px;}
+  .by a{color:var(--accent2); text-decoration:none;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 18px; margin-bottom:16px;
+  }
+  .step{
+    font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent);
+    font-weight:700; margin-bottom:14px;
+  }
+  label{display:block; font-size:13.5px; font-weight:600; margin:16px 0 6px; color:var(--ink);}
+  label:first-of-type{margin-top:0;}
+  label .opt{color:var(--muted); font-weight:400;}
+  input[type=text], select, textarea{
+    width:100%; background:var(--card2); border:1px solid var(--line); border-radius:10px;
+    color:var(--ink); padding:12px 14px; font-size:15px; font-family:inherit; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  input:focus, select:focus, textarea:focus{border-color:var(--accent2);}
+  textarea{resize:vertical; min-height:64px;}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b97a8' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:480px){.row{grid-template-columns:1fr;}}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .chip{
+    border:1px solid var(--line); background:var(--card2); color:var(--muted);
+    border-radius:999px; padding:8px 14px; font-size:13.5px; cursor:pointer; user-select:none;
+    transition:all .15s;
+  }
+  .chip.on{background:var(--accent); color:#111; border-color:var(--accent); font-weight:700;}
+  .btn{
+    display:block; width:100%; border:none; border-radius:12px; cursor:pointer;
+    background:var(--accent); color:#111; font-size:16.5px; font-weight:800;
+    padding:16px; margin-top:8px; letter-spacing:-.01em;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn.ghost{background:transparent; color:var(--accent2); border:1px solid var(--accent2); font-weight:700;}
+  #result{display:none;}
+  pre{
+    background:var(--card2); border:1px solid var(--line); border-radius:12px;
+    padding:16px; font-size:13px; line-height:1.6; white-space:pre-wrap; word-wrap:break-word;
+    color:#d8d5e2; max-height:340px; overflow-y:auto; margin:12px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .hint{color:var(--muted); font-size:13px; line-height:1.5; margin-top:10px;}
+  .copied{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--accent); color:#111; font-weight:800; padding:12px 22px;
+    border-radius:999px; font-size:14px; transition:transform .25s; z-index:10;
+  }
+  .copied.show{transform:translateX(-50%) translateY(0);}
+  .foot{color:var(--muted); font-size:12.5px; text-align:center; margin-top:32px; line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">Free tool · comment FABLE got you here</div>
+  <h1>Find every scholarship<br>you're eligible for. <span>In minutes.</span></h1>
+  <p class="sub">Fill this once. It builds the exact prompt I use — the one that found me 12 live deadlines in 4 minutes, including 2 I'd never heard of. Paste it into Claude and let it work.</p>
+  <p class="by">made by <a href="https://instagram.com/deepali.malhotra_" target="_blank">@deepali.malhotra_</a> · no signup, no email, nothing stored</p>
+
+  <div class="card">
+    <div class="step">Step 1 — Your profile</div>
+
+    <label>Nationality / passport</label>
+    <input type="text" id="nationality" placeholder="e.g. Indian">
+
+    <div class="row">
+      <div>
+        <label>Degree you're applying for</label>
+        <select id="level">
+          <option>Master's</option>
+          <option>Bachelor's</option>
+          <option>PhD</option>
+          <option>MBA</option>
+          <option>Postdoc / Research</option>
+        </select>
+      </div>
+      <div>
+        <label>Target intake</label>
+        <input type="text" id="intake" placeholder="e.g. September 2027">
+      </div>
+    </div>
+
+    <label>Field of study</label>
+    <input type="text" id="field" placeholder="e.g. Marketing, Computer Science, Public Health">
+
+    <label>Where do you want to study? <span class="opt">(tap all that apply)</span></label>
+    <div class="chips" id="countries">
+      <div class="chip">UK</div><div class="chip">USA</div><div class="chip">Canada</div>
+      <div class="chip">Australia</div><div class="chip">Germany</div><div class="chip">Netherlands</div>
+      <div class="chip">Ireland</div><div class="chip">France</div><div class="chip">Anywhere fully funded</div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Latest degree + grade</label>
+        <input type="text" id="grades" placeholder="e.g. BBA, 8.2 CGPA">
+      </div>
+      <div>
+        <label>Work experience <span class="opt">(if any)</span></label>
+        <input type="text" id="workex" placeholder="e.g. 2 yrs marketing">
+      </div>
+    </div>
+
+    <label>Test scores <span class="opt">(taken or planned)</span></label>
+    <input type="text" id="tests" placeholder="e.g. IELTS 7.5, GRE not taken">
+
+    <label>How much can you self-fund per year?</label>
+    <select id="budget">
+      <option>Nothing — I need fully funded only</option>
+      <option>Under £5,000 / $6,000</option>
+      <option>£5,000–£15,000 / $6,000–$18,000</option>
+      <option>£15,000+ / $18,000+ (partial scholarships work too)</option>
+    </select>
+
+    <label>Anything that makes you a special category? <span class="opt">(optional)</span></label>
+    <textarea id="extras" placeholder="e.g. woman in STEM, first-gen student, athlete, NGO/social work, published research, rural background"></textarea>
+
+    <label>Your name <span class="opt">(optional, personalises the prompt)</span></label>
+    <input type="text" id="name" placeholder="e.g. Priya">
+  </div>
+
+  <button class="btn" onclick="build()">Build my scholarship prompt →</button>
+
+  <div class="card" id="result">
+    <div class="step">Step 2 — Copy & paste into Claude</div>
+    <pre id="prompt"></pre>
+    <button class="btn" onclick="copyPrompt()">Copy the full prompt</button>
+    <a href="https://claude.ai/new" target="_blank" style="text-decoration:none"><button class="btn ghost">Open Claude →</button></a>
+    <p class="hint">Paste it in, hit enter, and let it run. It will search live pages, verify every deadline on the official source, and give you a table sorted by what closes first. Turn on web search / use the most capable model for best results.</p>
+  </div>
+
+  <p class="foot">Deadlines change. Always verify on the official scholarship page before applying — the prompt forces Claude to link every source so you can.<br><br>Built with Claude Fable · shared free by @deepali.malhotra_</p>
+</div>
+
+<div class="copied" id="toast">Copied! Now paste it into Claude</div>
+
+<script>
+  document.querySelectorAll('#countries .chip').forEach(function(c){
+    c.addEventListener('click', function(){ c.classList.toggle('on'); });
+  });
+
+  function v(id){ return document.getElementById(id).value.trim(); }
+
+  function build(){
+    var countries = Array.from(document.querySelectorAll('#countries .chip.on')).map(function(c){return c.textContent;});
+    var name = v('name');
+    var p =
+"You are my scholarship research analyst. I want a complete, verified list of scholarships I am actually eligible for — not a generic list copied from a blog.\n\n" +
+"MY PROFILE:\n" +
+"- Name: " + (name || "(prefer not to say)") + "\n" +
+"- Nationality: " + (v('nationality') || "not specified") + "\n" +
+"- Applying for: " + v('level') + " in " + (v('field') || "not specified") + "\n" +
+"- Target intake: " + (v('intake') || "next available intake") + "\n" +
+"- Target countries: " + (countries.length ? countries.join(", ") : "open to any country") + "\n" +
+"- Academic background: " + (v('grades') || "not specified") + "\n" +
+"- Work experience: " + (v('workex') || "none") + "\n" +
+"- Test scores: " + (v('tests') || "none yet") + "\n" +
+"- Self-funding capacity per year: " + v('budget') + "\n" +
+"- Special categories / achievements: " + (v('extras') || "none listed") + "\n\n" +
+"YOUR TASK:\n" +
+"1. Search the live web. Do not rely on memory — scholarship deadlines change every cycle and today's date matters. Check official university and scholarship-body pages only, not aggregator blogs.\n" +
+"2. Find EVERY scholarship I could apply to for my intake: big government ones (Chevening, Commonwealth, Erasmus Mundus, Fulbright, DAAD, Felix, GREAT, etc. where relevant), university-specific awards for my subject, department awards, country-specific awards for my nationality, and lesser-known trusts and foundations most people miss. I especially want the obscure ones.\n" +
+"3. For each one, check my eligibility line by line against my exact profile above. If I clearly fail a requirement, drop it. If it's borderline, keep it and flag exactly which requirement is borderline.\n" +
+"4. Verify the deadline for my intake on the official page. If the current cycle's deadline isn't announced yet, say so and give last cycle's date as an estimate, clearly marked as an estimate.\n\n" +
+"OUTPUT FORMAT — a table sorted by deadline (closest first):\n" +
+"| # | Scholarship | Who gives it | What it covers | Deadline | My eligibility (met / borderline + why) | Official link |\n\n" +
+"After the table:\n" +
+"- Flag which 3 I should prioritise this week and why.\n" +
+"- List anything I need to prepare NOW (tests, references, SOP) to not miss the earliest deadline.\n" +
+"- Tell me which lesser-known options have the least competition.\n\n" +
+"Be brutally honest about my chances. Do not pad the list with scholarships I'm not eligible for just to make it longer. Every deadline must have a source link.";
+
+    document.getElementById('prompt').textContent = p;
+    var r = document.getElementById('result');
+    r.style.display = 'block';
+    r.scrollIntoView({behavior:'smooth'});
+  }
+
+  function copyPrompt(){
+    var text = document.getElementById('prompt').textContent;
+    function done(){
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 2200);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>
